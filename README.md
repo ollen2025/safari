@@ -3,7 +3,7 @@
 Et simpelt safari-spil til små børn (ca. 4 år). Gameplay og glæde kommer før grafik.
 
 ## Spillet
-- Spillet starter i en **startmenu**: postkort, der hænger på en snor i solnedgangen. Man vælger, hvor turen går hen. **Safari**, **jungle**, **isen**, **Australien**, **under vandet**, **dinosaurer** og **Europa** er klar. På tastatur vælges kortene med **1** til **7**. 🏠 i safarien fører tilbage til menuen.
+- Spillet starter i en **startmenu**: postkort, der hænger på en snor i solnedgangen. Man vælger, hvor turen går hen. **Safari**, **jungle**, **isen**, **Australien**, **under vandet**, **dinosaurer**, **Europa** og **Asien** er klar. På tastatur vælges kortene med **1** til **8**. 🏠 i safarien fører tilbage til menuen.
 - Spilleren sidder i en jeep og kigger ud ad vinduet, mens savannen kører forbi.
 - Chaufføren hedder **Abdul**. Han snakker (browserens oplæser) og viser en taleboble.
 - Ser man et dyr, trykker man på den røde ✋-knap (eller direkte på dyret), og Abdul stopper.
@@ -12,13 +12,14 @@ Et simpelt safari-spil til små børn (ca. 4 år). Gameplay og glæde kommer fø
 - Med **kikkerten** 🔭 kan man se dyr langt væk. På tastatur styres udsigten og kikkerten med piletasterne.
 - På tastatur har hvert dyr et lille skilt med et tal eller bogstav. Tryk på tasten for at markere dyret, når det er i billedet.
 - Trykker man på et dyr, siger det sin **dyrelyd** og bliver **talt** (stort tal på skærmen, og Abdul siger fx "Nu har du fundet 3 zebraer!"). Samlingen øverst viser, hvor mange man har fundet af hvert dyr.
-- Dyr på savannen: elefant, giraf, zebra, løve (han og hun), bavian, flodhest, næsehorn, bøffel, struds, hyæne, gazelle, gnu og krokodille. Nogle gange er der en unge med. Der er også **vandhuller** med flodheste og krokodiller.
+- Dyr på savannen: elefant, giraf, zebra, løve (han og hun), bavian, flodhest, næsehorn, bøffel, struds, hyæne, gazelle, gnu, krokodille og flyvende hund (hænger med hovedet nedad i akacietræerne). Nogle gange er der en unge med. Der er også **vandhuller** med flodheste og krokodiller.
 - Dyr i junglen: tiger, træleopard, puma, slange, okapi, gorilla, chimpanse, papegøje, tukan og dovendyr. Nogle af dem hænger i eller sidder på grenene i træerne, og der er skovsøer.
-- Dyr på isen: isbjørn, pingvin, sæl, søløve, søpapegøje, hvalros, polarræv, rensdyr, spækhugger, sneugle, ulv og mammut. Det sner, fuglene sidder på klipper, og i hullerne i isen svømmer sæler og spækhuggere.
-- Dyr i Australien: kænguru, koala, wombat, næbdyr, emu, latterfugl, tasmansk djævel, dingo, kakadue og myrepindsvin. Jorden er rødt sand, koalaer og fugle sidder i eukalyptustræerne, og næbdyret svømmer i vandhullerne (billabongs).
-- Under vandet sidder man i en **gul ubåd**: kaskelot, delfin, haj, klovnefisk, søko, blæksprutte, havskildpadde, søhest, krabbe, vandmand og muræne. Fiskene svømmer over bunden, der stiger bobler op, søhesten holder fast i koraltræerne, og murænen kigger op af en hule i klippen.
+- Dyr på isen: isbjørn, pingvin, sæl, søløve, søpapegøje, hvalros, polarræv, rensdyr, spækhugger, sneugle, ulv, mammut og søleopard. Det sner, fuglene sidder på klipper, og i hullerne i isen svømmer sæler, spækhuggere og søleoparder.
+- Dyr i Australien: kænguru, koala, wombat, næbdyr, emu, latterfugl, tasmansk djævel, dingo, kakadue, myrepindsvin, agatudse og kasuar. Jorden er rødt sand, koalaer og fugle sidder i eukalyptustræerne, og næbdyret svømmer i vandhullerne (billabongs).
+- Under vandet sidder man i en **gul ubåd**: kaskelot, delfin, haj, klovnefisk, søko, blæksprutte, havskildpadde, søhest, krabbe, vandmand, muræne og søstjerne. Fiskene svømmer over bunden, der stiger bobler op, søhesten holder fast i koraltræerne, og murænen kigger op af en hule i klippen.
 - Dinosaurer: gigantosaurus, T-rex, spinosaurus, triceratops, stegosaurus, brachiosaurus, ankylosaurus, parasaurolophus, pachycephalosaurus og troodon, plus flyveøglerne pteranodon og quetzalcoatlus, der flyver på himlen. Der er vulkaner i baggrunden, cykas-træer, og spinosaurus vader i sumpen.
 - Dyr i Europa: kronhjort, ørn, får, ko, ged, hest, gris, vildsvin, ræv, grævling, pindsvin, egern, brunbjørn, stork og svane. Der er grønne marker med blomsterbuske, egetræer med egern på grenen, snedækkede bjerge langt væk, ørnen svæver på himlen, og svanerne svømmer i søen.
+- Dyr i Asien: panda, sneleopard, tiger, dværgodder, læbebjørn, tapir, rød panda, komodovaran, kæmpemyresluger, dværgvildsvin, galago og jordsvin. Der er bambus, fyrretræer, hvor rød panda og galago sidder på grenen, og en flod med dværgoddere (og nogle gange en badende tapir). Sneleoparden står kun oppe på de snedækkede bjerge langt væk, så den skal findes med kikkerten. Tigeren findes både her og i junglen og tælles sammen.
 - Når bilen holder, kan man køre hen til **iskiosken** 🍦: Tryk kugler på isen (Abdul tæller op til 5), og spis den bagefter. Kiosken står i verdenens eget landskab. Under vandet stiger ubåden op til overfladen, og kiosken ligger på en strand med palmer.
 - Knapperne til jeep, ubåd og is er tegnet (`drawJeepIcon`, `drawSubmarineIcon`, `drawIceCreamIcon` i `src/ui.ts`), resten er emojis.
 - Abdul har flere sætninger til hver situation (`src/lines.ts`), så han ikke siger det samme hele tiden.

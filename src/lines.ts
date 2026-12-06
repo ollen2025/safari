@@ -24,6 +24,10 @@ export const LINES = {
     'Velkommen til Europa! Tryk på den røde knap, når du ser et dyr!',
     'Se de grønne marker og bjergene! Kig efter dyr i skoven, på marken og oppe i luften!',
   ],
+  introAsia: [
+    'Velkommen til Asien! Tryk på den røde knap, når du ser et dyr!',
+    'Se de høje bjerge! Sneleoparden bor deroppe. Gå ud og kig efter den med kikkerten!',
+  ],
   introSea: [
     'Velkommen ombord på ubåden! Tryk på den røde knap, når du ser et dyr!',
     'Blub blub! Nu dykker vi ned i havet. Kig efter fisk og hvaler!',

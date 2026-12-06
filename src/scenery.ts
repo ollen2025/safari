@@ -45,7 +45,7 @@ export function drawKiosk(scene: Phaser.Scene, x: number, y: number) {
 }
 
 // Punktet på grenen (i forhold til træets fod ved scale 1), hvor dyr hænger eller sidder.
-// Akacietræet, junglens træ, eukalyptus og egetræet har alle en gren her.
+// Akacietræet, junglens træ, eukalyptus, egetræet og Asiens fyrretræ har alle en gren her.
 export const BRANCH = { x: 45, y: -118 };
 
 // Højt jungletræ med en vandret gren til dovendyr, slanger og fugle, og lianer der hænger ned
@@ -302,7 +302,8 @@ export function drawMountain(scene: Phaser.Scene, x: number, y: number, width: n
     ],
     true,
   );
-  return g;
+  // Så LookoutScene kan finde bjergene og sætte sneleoparder op på dem
+  return g.setData('mountain', true);
 }
 
 // Egetræ med rund krone og en vandret gren (ved BRANCH) til egern
@@ -359,4 +360,45 @@ export function drawBeach(scene: Phaser.Scene, x: number, y: number, width: numb
   g.fillStyle(0xf4e1a6).fillRect(-width / 2, -100, width, 100);
   g.fillStyle(0xe9cf8f).fillEllipse(-width * 0.2, -40, 300, 30).fillEllipse(width * 0.25, -60, 260, 24);
   return g;
+}
+
+// Et bambusrør med led og smalle blade i toppen. (x, 0) er foden, height er højden.
+function bambooStalk(g: Phaser.GameObjects.Graphics, x: number, height: number, lean = 0) {
+  const top = { x: x + lean, y: -height };
+  g.lineStyle(9, 0x7aa53c).lineBetween(x, 0, top.x, top.y);
+  g.lineStyle(2, 0x4f7a28);
+  for (let y = 22; y < height; y += 24) {
+    const nx = x + (lean * y) / height;
+    g.lineBetween(nx - 5, -y, nx + 5, -y);
+  }
+  g.fillStyle(0x5a9a3a);
+  g.fillTriangle(top.x, top.y, top.x - 34, top.y - 6, top.x - 4, top.y + 6);
+  g.fillTriangle(top.x, top.y, top.x + 32, top.y - 12, top.x + 4, top.y + 6);
+  g.fillTriangle(top.x, top.y + 20, top.x - 28, top.y + 30, top.x, top.y + 26);
+}
+
+// Asiatisk fyrretræ med flade lag af nåle, en vandret gren (ved BRANCH) til røde pandaer og galagoer,
+// og bambus ved foden
+export function drawAsianPine(scene: Phaser.Scene, x: number, y: number, scale = 1) {
+  const g = scene.add.graphics({ x, y });
+  g.fillStyle(0x5c4033).fillRect(-11, -220, 22, 220);
+  g.fillStyle(0x5c4033).fillTriangle(-24, 0, 24, 0, 0, -36);
+  g.lineStyle(12, 0x5c4033).lineBetween(0, -108, 88, -128).lineBetween(0, -170, -70, -190);
+  g.fillStyle(0x2f5d50).fillEllipse(94, -134, 54, 20);
+  g.fillStyle(0x2f5d50).fillEllipse(-75, -198, 110, 34).fillEllipse(10, -232, 190, 44);
+  g.fillStyle(0x3d7a68).fillEllipse(-70, -206, 80, 20).fillEllipse(0, -262, 130, 36).fillEllipse(20, -240, 120, 20);
+  bambooStalk(g, -50, 150, -6);
+  bambooStalk(g, -34, 120, 4);
+  return g.setScale(scale);
+}
+
+// Lav bambusklump, som pandaerne spiser af
+export function drawBamboo(scene: Phaser.Scene, x: number, y: number, scale = 1) {
+  const g = scene.add.graphics({ x, y });
+  bambooStalk(g, -40, 100, -10);
+  bambooStalk(g, -14, 125, -2);
+  bambooStalk(g, 12, 110, 8);
+  bambooStalk(g, 40, 90, 14);
+  g.fillStyle(0x4f7a28).fillEllipse(0, 0, 120, 24);
+  return g.setScale(scale);
 }

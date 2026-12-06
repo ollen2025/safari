@@ -146,4 +146,31 @@ export const WORLDS: WorldDef[] = [
       g.fillStyle(0xffffff).fillRect(hx + 46, hy - 40, 3, 12).fillRect(hx + 41, hy - 35, 18, 3);
     },
   },
+  {
+    key: 'asia',
+    title: 'Asien',
+    spokenName: 'Asien',
+    emoji: '🐼',
+    play: 'asia',
+    paint: (g, p) => {
+      top(g, p, p.h * 0.62, 0xa9d8ee);
+      bottom(g, p, p.h * 0.38, 0x8fbf6a);
+      const base = p.t + p.h * 0.62;
+      // Højt bjerg med sne (Himalaya), en rød pagode og bambus
+      g.fillStyle(0x8d99ae).fillTriangle(p.l + 10, base, p.l + 70, p.t + 22, p.l + 130, base);
+      g.fillStyle(0xffffff).fillTriangle(p.l + 54, p.t + 42, p.l + 70, p.t + 22, p.l + 86, p.t + 42);
+      const px = p.l + p.w - 45;
+      g.fillStyle(0xc8102e);
+      for (let i = 0; i < 3; i++) {
+        const y = base - 6 - i * 18;
+        const w = 50 - i * 10;
+        g.fillRect(px - w / 2 + 8, y - 12, w - 16, 12);
+        g.fillTriangle(px - w / 2 - 4, y - 10, px, y - 22, px + w / 2 + 4, y - 10);
+      }
+      g.fillStyle(0xf2c94c).fillRect(px - 1.5, base - 74, 3, 14);
+      g.lineStyle(5, 0x7aa53c);
+      for (const dx of [14, 26, 38]) g.lineBetween(p.l + dx, p.t + p.h - 4, p.l + dx + 4, base - 30);
+      g.fillStyle(0x5a9a3a).fillEllipse(p.l + 28, base - 30, 50, 14);
+    },
+  },
 ];

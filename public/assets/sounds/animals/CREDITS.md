@@ -87,3 +87,19 @@ Alle lyde er fra [freesound.org](https://freesound.org) med licensen **Creative 
 | brownbear | [Angry Beast.wav](https://freesound.org/people/husky70/sounds/170454/) | husky70 |
 | stork | [Storks bill-clapping](https://freesound.org/people/Breviceps/sounds/705861/) | Breviceps |
 | swan | [Waterfowl - Mute Swan; Three Grunts, Medium to Distant Perspective](https://freesound.org/people/TheKingOfGeeks360/sounds/846652/) | TheKingOfGeeks360 |
+| panda | [Small Mammals - Kinkajou; Baby Chirping](https://freesound.org/people/TheKingOfGeeks360/sounds/852086/) | TheKingOfGeeks360 |
+| snowleopard | [xuebaobizui.mp3](https://freesound.org/people/messo1997/sounds/683661/) | messo1997 |
+| otter | [otters.mp3](https://freesound.org/people/marmar182/sounds/572680/) | marmar182 |
+| slothbear | [Synthetic Bear Growl 2](https://freesound.org/people/Piddipop/sounds/728102/) | Piddipop |
+| tapir | [Mouse Rodent Squeak Whistle](https://freesound.org/people/SecureSubset/sounds/800274/) | SecureSubset |
+| redpanda | [Cartoon - Bat / Mouse Squeak](https://freesound.org/people/Breviceps/sounds/445958/) | Breviceps |
+| komodo | [Reptiles - Snake; Mexican Black Kingsnake, Short Hiss and Lunge](https://freesound.org/people/TheKingOfGeeks360/sounds/846337/) | TheKingOfGeeks360 |
+| anteater | [Sniffing Dog 1.wav](https://freesound.org/people/SpaceJoe/sounds/483039/) | SpaceJoe |
+| pygmyhog | [Pig grunts](https://freesound.org/people/Wigglesworth/sounds/767229/) | Wigglesworth |
+| galago | [Primates - Vervet Monkey; Alarm Call](https://freesound.org/people/TheKingOfGeeks360/sounds/879962/) | TheKingOfGeeks360 |
+| aardvark | [Horse(snort)_3.wav](https://freesound.org/people/o_ciz/sounds/475483/) | o_ciz |
+| flyingfox | [Bat chirp (close-up)](https://freesound.org/people/coelhoigor/sounds/455593/) | coelhoigor |
+| leopardseal | [Sound of a Seal](https://freesound.org/people/florianreichelt/sounds/450751/) | florianreichelt |
+| starfish | [UI Bubble Pop](https://freesound.org/people/Qvantor/sounds/878245/) | Qvantor |
+| canetoad | [croak_001.wav](https://freesound.org/people/tec_studio/sounds/125637/) | tec_studio |
+| cassowary | [Ratites - Cassowary; Grunts](https://freesound.org/people/TheKingOfGeeks360/sounds/867853/) | TheKingOfGeeks360 |

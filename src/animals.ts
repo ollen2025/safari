@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
 // Verdener med dyr, man kan køre rundt i. Startmenuens kort står i worlds.ts.
-export type WorldKey = 'safari' | 'jungle' | 'ice' | 'australia' | 'sea' | 'dino' | 'europe';
+export type WorldKey = 'safari' | 'jungle' | 'ice' | 'australia' | 'sea' | 'dino' | 'europe' | 'asia';
 
 export type AnimalKey =
   // Savannen
@@ -18,6 +18,7 @@ export type AnimalKey =
   | 'gazelle'
   | 'gnu'
   | 'crocodile'
+  | 'flyingfox'
   // Junglen
   | 'tiger'
   | 'leopard'
@@ -42,6 +43,7 @@ export type AnimalKey =
   | 'owl'
   | 'wolf'
   | 'mammoth'
+  | 'leopardseal'
   // Australien
   | 'kangaroo'
   | 'koala'
@@ -53,6 +55,8 @@ export type AnimalKey =
   | 'dingo'
   | 'cockatoo'
   | 'echidna'
+  | 'canetoad'
+  | 'cassowary'
   // Under vandet
   | 'spermwhale'
   | 'dolphin'
@@ -65,6 +69,7 @@ export type AnimalKey =
   | 'crab'
   | 'jellyfish'
   | 'eel'
+  | 'starfish'
   // Dinosaurer
   | 'giganotosaurus'
   | 'tyrannosaurus'
@@ -93,14 +98,28 @@ export type AnimalKey =
   | 'squirrel'
   | 'brownbear'
   | 'stork'
-  | 'swan';
+  | 'swan'
+  // Asien (tigeren er også med, se `alsoIn`)
+  | 'panda'
+  | 'snowleopard'
+  | 'otter'
+  | 'slothbear'
+  | 'tapir'
+  | 'redpanda'
+  | 'komodo'
+  | 'anteater'
+  | 'pygmyhog'
+  | 'galago'
+  | 'aardvark';
 
 // Hvor dyret er: på jorden (standard), hængende under en gren, siddende oven på en gren (eller klippe),
-// eller svømmende (kun i landskabets vand, fx spækhuggeren, eller i hulen under vandet, fx murænen)
-export type Pose = 'ground' | 'hang' | 'perch' | 'swim';
+// svømmende (kun i landskabets vand, fx spækhuggeren, eller i hulen under vandet, fx murænen),
+// eller oppe på bjergene langt væk (fx sneleoparden), så man skal bruge kikkerten
+export type Pose = 'ground' | 'hang' | 'perch' | 'swim' | 'mountain';
 
 export interface AnimalDef {
   world: WorldKey;
+  alsoIn?: WorldKey[]; // andre verdener, dyret også lever i. Tællingen er fælles.
   name: string; // "en elefant", siges af Abdul
   plural: string; // "elefanter", til "Nu har du fundet 3 elefanter"
   variants?: number; // antal tegninger, fx lion.svg og lion-2.svg (standard 1)
@@ -125,8 +144,10 @@ export const ANIMALS: Record<AnimalKey, AnimalDef> = {
   gazelle: { world: 'safari', name: 'en gazelle', plural: 'gazeller' },
   gnu: { world: 'safari', name: 'en gnu', plural: 'gnuer' },
   crocodile: { world: 'safari', name: 'en krokodille', plural: 'krokodiller' },
+  // Flagermus, der hænger med hovedet nedad under akacietræets krone
+  flyingfox: { world: 'safari', name: 'en flyvende hund', plural: 'flyvende hunde', pose: 'hang', anchorY: 0.06, scale: 0.9 },
 
-  tiger: { world: 'jungle', name: 'en tiger', plural: 'tigre' },
+  tiger: { world: 'jungle', alsoIn: ['asia'], name: 'en tiger', plural: 'tigre' },
   leopard: { world: 'jungle', name: 'en træleopard', plural: 'træleoparder', pose: 'perch', anchorY: 0.55, scale: 1.2 },
   puma: { world: 'jungle', name: 'en puma', plural: 'pumaer' },
   snake: { world: 'jungle', name: 'en slange', plural: 'slanger', pose: 'hang', anchorY: 0.06 },
@@ -149,6 +170,7 @@ export const ANIMALS: Record<AnimalKey, AnimalDef> = {
   owl: { world: 'ice', name: 'en sneugle', plural: 'sneugler', pose: 'perch', scale: 0.65 },
   wolf: { world: 'ice', name: 'en ulv', plural: 'ulve', scale: 0.85 },
   mammoth: { world: 'ice', name: 'en mammut', plural: 'mammutter', scale: 1.15 }, // uddød, men en 4-årigs favorit
+  leopardseal: { world: 'ice', name: 'en søleopard', plural: 'søleoparder' },
 
   kangaroo: { world: 'australia', name: 'en kænguru', plural: 'kænguruer' },
   koala: { world: 'australia', name: 'en koala', plural: 'koalaer', pose: 'perch', anchorY: 0.92, scale: 0.75 },
@@ -160,6 +182,8 @@ export const ANIMALS: Record<AnimalKey, AnimalDef> = {
   dingo: { world: 'australia', name: 'en dingo', plural: 'dingoer', scale: 0.85 },
   cockatoo: { world: 'australia', name: 'en kakadue', plural: 'kakaduer', pose: 'perch', anchorY: 0.79, scale: 0.7 },
   echidna: { world: 'australia', name: 'et myrepindsvin', plural: 'myrepindsvin', scale: 0.55 },
+  canetoad: { world: 'australia', name: 'en agatudse', plural: 'agatudser', scale: 0.35 },
+  cassowary: { world: 'australia', name: 'en kasuar', plural: 'kasuarer' },
 
   spermwhale: { world: 'sea', name: 'en kaskelot', plural: 'kaskelotter', scale: 1.6, float: 0.9 },
   dolphin: { world: 'sea', name: 'en delfin', plural: 'delfiner', scale: 1.1, float: 1.3 },
@@ -172,6 +196,7 @@ export const ANIMALS: Record<AnimalKey, AnimalDef> = {
   crab: { world: 'sea', name: 'en krabbe', plural: 'krabber', scale: 0.5 },
   jellyfish: { world: 'sea', name: 'en vandmand', plural: 'vandmænd', scale: 0.6, float: 1.6 },
   eel: { world: 'sea', name: 'en muræne', plural: 'muræner', pose: 'swim' }, // kigger op af hulen
+  starfish: { world: 'sea', name: 'en søstjerne', plural: 'søstjerner', scale: 0.4 }, // ligger på bunden
 
   // "Gigantosaurus" som i tegnefilmen; den rigtige hedder giganotosaurus
   giganotosaurus: { world: 'dino', name: 'en gigantosaurus', plural: 'gigantosaurusser', scale: 1.45 },
@@ -203,17 +228,30 @@ export const ANIMALS: Record<AnimalKey, AnimalDef> = {
   brownbear: { world: 'europe', name: 'en brunbjørn', plural: 'brunbjørne', scale: 1.1 },
   stork: { world: 'europe', name: 'en stork', plural: 'storke', scale: 0.85 },
   swan: { world: 'europe', name: 'en svane', plural: 'svaner', pose: 'swim' }, // svømmer i søen
+
+  panda: { world: 'asia', name: 'en panda', plural: 'pandaer' },
+  snowleopard: { world: 'asia', name: 'en sneleopard', plural: 'sneleoparder', pose: 'mountain' },
+  otter: { world: 'asia', name: 'en dværgodder', plural: 'dværgoddere', pose: 'swim' }, // svømmer i floden
+  slothbear: { world: 'asia', name: 'en læbebjørn', plural: 'læbebjørne' },
+  tapir: { world: 'asia', name: 'en tapir', plural: 'tapirer', scale: 0.95 },
+  redpanda: { world: 'asia', name: 'en rød panda', plural: 'røde pandaer', pose: 'perch', anchorY: 0.71, scale: 0.65 },
+  komodo: { world: 'asia', name: 'en komodovaran', plural: 'komodovaraner' },
+  anteater: { world: 'asia', name: 'en kæmpemyresluger', plural: 'kæmpemyreslugere' },
+  pygmyhog: { world: 'asia', name: 'et dværgvildsvin', plural: 'dværgvildsvin', scale: 0.45 },
+  galago: { world: 'asia', name: 'en galago', plural: 'galagoer', pose: 'perch', anchorY: 0.69, scale: 0.55 },
+  aardvark: { world: 'asia', name: 'et jordsvin', plural: 'jordsvin', scale: 0.85 },
 };
 
 export const ANIMAL_KEYS = Object.keys(ANIMALS) as AnimalKey[];
 
 export function animalsIn(world: WorldKey): AnimalKey[] {
-  return ANIMAL_KEYS.filter((key) => ANIMALS[key].world === world);
+  return ANIMAL_KEYS.filter((key) => ANIMALS[key].world === world || ANIMALS[key].alsoIn?.includes(world));
 }
 
-// Et tilfældigt dyr på land eller i træerne. Dyr der kun svømmer, er med i landskabets vand.
+// Et tilfældigt dyr på land eller i træerne. Dyr der kun svømmer, er med i landskabets vand,
+// og dyr på bjergene sætter LookoutScene selv op på bjergene.
 export function randomAnimal(world: WorldKey): AnimalKey {
-  return Phaser.Utils.Array.GetRandom(animalsIn(world).filter((key) => ANIMALS[key].pose !== 'swim'));
+  return Phaser.Utils.Array.GetRandom(animalsIn(world).filter((key) => poseOf(key) !== 'swim' && poseOf(key) !== 'mountain'));
 }
 
 export function poseOf(key: AnimalKey): Pose {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { addAnimalImage, BABY_SCALE, variedSize } from '../animalArt';
-import { ANIMALS, currentWorld, poseOf, randomAnimal, type AnimalKey, type WorldKey } from '../animals';
+import { ANIMALS, animalsIn, currentWorld, poseOf, randomAnimal, type AnimalKey, type WorldKey } from '../animals';
 import { LANDSCAPES, type Landscape } from '../landscapes';
 import { BRANCH } from '../scenery';
 import { playAnimalSound } from '../sound';
@@ -24,6 +24,14 @@ const TAP_TOLERANCE = 30; // så meget må fingeren flytte sig, før det tæller
 const KEY_LABELS = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'; // tasterne man kan markere dyr med
 type Distance = keyof typeof DISTANCES;
 
+// Et bjerg langt væk. (x, y) er midten af foden.
+interface Mountain {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 interface KeyedAnimal {
   sprite: Phaser.GameObjects.Image;
   mark: () => void;
@@ -35,6 +43,7 @@ export class LookoutScene extends Phaser.Scene {
   panDirection = 0;
   private seen: AnimalKey[] = [];
   private keyedAnimals = new Map<string, KeyedAnimal>();
+  private mountains: Mountain[] = [];
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private world: WorldKey = 'safari';
   private landscape!: Landscape;
@@ -48,6 +57,7 @@ export class LookoutScene extends Phaser.Scene {
     this.seen = data.seen ?? [];
     this.panDirection = 0;
     this.keyedAnimals = new Map();
+    this.mountains = [];
     this.world = currentWorld(this);
     this.landscape = LANDSCAPES[this.world];
   }
@@ -121,7 +131,14 @@ export class LookoutScene extends Phaser.Scene {
     this.add.rectangle(WORLD_WIDTH / 2, HORIZON / 2, WORLD_WIDTH, HORIZON, land.sky).setDepth(-10);
     if (land.sun) this.add.circle(WORLD_WIDTH / 2 + 450, 130, 55, 0xffd23f).setDepth(-10);
     for (let x = 0; x < WORLD_WIDTH + 400; x += Between(350, 550)) {
-      land.farHill(this, x, HORIZON + 10, Between(500, 800), Between(100, 180), land.lookoutHill).setDepth(-9);
+      const width = Between(500, 800);
+      const height = Between(100, 180);
+      const hill = land.farHill(this, x, HORIZON + 10, width, height, land.lookoutHill).setDepth(-9);
+      if (hill.getData('mountain')) {
+        // Bjergene ligger foran bakkerne, så ingen bakke dækker dyrene oppe på bjerget
+        hill.setDepth(-8.5);
+        this.mountains.push({ x, y: HORIZON + 10, width, height });
+      }
     }
     this.add.rectangle(WORLD_WIDTH / 2, (HORIZON + 720) / 2, WORLD_WIDTH, 720 - HORIZON, land.ground).setDepth(-8);
     // Lysere, diset bånd langt væk
@@ -166,6 +183,30 @@ export class LookoutScene extends Phaser.Scene {
       const herd = distance === 'far' && poseOf(key) === 'ground' ? Between(1, 3) : 1;
       const x = slots[i] + Between(-40, 40);
       for (let j = 0; j < herd; j++) this.addAnimal(key, x + j * HERD_SPACING, distance, j > 0 && Math.random() < 0.4);
+    });
+
+    this.placeMountainAnimals();
+  }
+
+  // Dyr der bor på bjergene (sneleoparden) står oppe på et af bjergene langt væk, så man skal bruge kikkerten.
+  // Der er altid én, hvis der er bjerge, og nogle gange en til på et andet bjerg.
+  private placeMountainAnimals() {
+    const { FloatBetween } = Phaser.Math;
+    const climbers = animalsIn(this.world).filter((key) => poseOf(key) === 'mountain');
+    if (climbers.length === 0) return;
+    // Kun bjerge, der er helt inde i billedet
+    const mountains = Phaser.Utils.Array.Shuffle(
+      this.mountains.filter((m) => m.x > 300 && m.x < WORLD_WIDTH - 300),
+    );
+    mountains.slice(0, Math.random() < 0.4 ? 2 : 1).forEach((m) => {
+      // Bjerget er en trekant med toppen 1,3 * height over foden (se drawMountain).
+      // Dyret står et stykke oppe ad siden, inden for trekanten.
+      const up = FloatBetween(0.2, 0.45);
+      const halfWidth = m.width * 0.4 * (1 - up);
+      const x = m.x + halfWidth * FloatBetween(-0.6, 0.6);
+      const y = m.y - up * 1.3 * m.height;
+      const { size, hitSize } = DISTANCES.far;
+      this.addAnimalAt(Phaser.Utils.Array.GetRandom(climbers), x, y, variedSize(size), hitSize);
     });
   }
 

@@ -4,6 +4,8 @@ import { LINES } from './lines';
 import { drawJeepIcon, drawSubmarineIcon, type ButtonIcon } from './ui';
 import {
   drawAcacia,
+  drawAsianPine,
+  drawBamboo,
   drawBillabong,
   drawBush,
   drawCoralTree,
@@ -99,9 +101,10 @@ function drawHillOrVolcano(scene: Phaser.Scene, x: number, y: number, width: num
   return Math.random() < 0.35 ? drawVolcano(scene, x, y, width, height) : drawHill(scene, x, y, width, height, color);
 }
 
-// Nogle af bakkerne langt væk er høje bjerge med sne på toppen (Alperne)
-function drawHillOrMountain(scene: Phaser.Scene, x: number, y: number, width: number, height: number, color: number) {
-  return Math.random() < 0.4 ? drawMountain(scene, x, y, width, height) : drawHill(scene, x, y, width, height, color);
+// Nogle af bakkerne langt væk (en andel `chance`) er høje bjerge med sne på toppen (Alperne, Himalaya)
+function hillOrMountain(chance: number): DrawHill {
+  return (scene, x, y, width, height, color) =>
+    Math.random() < chance ? drawMountain(scene, x, y, width, height) : drawHill(scene, x, y, width, height, color);
 }
 
 // Alt det, der gør en verden forskellig fra de andre: farver, træer, vand og Abduls velkomst
@@ -184,6 +187,7 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     swimmers: [
       { key: 'seal', dx: -70, dy: 12, size: 110, waterline: 0.6, chance: 1 },
       { key: 'orca', dx: 100, dy: 18, size: 170, waterline: 0.5, chance: 0.7 },
+      { key: 'leopardseal', dx: 10, dy: 30, size: 130, waterline: 0.6, chance: 0.35 },
     ],
     drinkers: ['polarbear', 'penguin', 'walrus', 'sealion'],
     intro: LINES.introIce,
@@ -252,7 +256,7 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     sun: true,
     vehicle: JEEP,
     hill: 0x6a994e,
-    farHill: drawHillOrMountain,
+    farHill: hillOrMountain(0.4),
     lookoutHill: 0x7fb069,
     ground: 0x9cc96b,
     haze: 0xc5e0a5,
@@ -267,5 +271,28 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     ],
     drinkers: ['cow', 'horse', 'reddeer', 'sheep', 'goat', 'stork'],
     intro: LINES.introEurope,
+  },
+  // Asien: bambus, fyrretræer med røde pandaer, en flod med dværgoddere og Himalayas bjerge, hvor sneleoparden bor
+  asia: {
+    sky: 0xa9d8ee,
+    sun: true,
+    vehicle: JEEP,
+    hill: 0x5f8d4e,
+    farHill: hillOrMountain(0.55),
+    lookoutHill: 0x74a35f,
+    ground: 0x8fbf6a,
+    haze: 0xc2dda6,
+    tree: drawAsianPine,
+    bush: drawBamboo,
+    water: drawPond,
+    driveTrees: 5,
+    lookoutTrees: 16,
+    swimmers: [
+      { key: 'otter', dx: -80, dy: 8, size: 90, waterline: 0.62, chance: 1 },
+      { key: 'otter', dx: -20, dy: 18, size: 80, waterline: 0.62, chance: 0.7 },
+      { key: 'tapir', dx: 90, dy: 14, size: 130, waterline: 0.55, chance: 0.4 }, // tapirer elsker at bade
+    ],
+    drinkers: ['tiger', 'panda', 'slothbear', 'pygmyhog', 'tapir'],
+    intro: LINES.introAsia,
   },
 };
