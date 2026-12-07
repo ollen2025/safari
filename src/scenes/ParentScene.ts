@@ -3,7 +3,16 @@ import { Abdul } from '../abdul';
 import { addAnimalImage } from '../animalArt';
 import { ANIMAL_COUNTED, ANIMALS, animalsIn, currentWorld, type AnimalKey } from '../animals';
 import { line, LINES } from '../lines';
-import { ANY_ANIMAL, loadParentState, saveParentState, type GoalAnimal, type ParentLimit, type ParentState } from '../parentLimit';
+import {
+  ANY_ANIMAL,
+  EACH_ANIMAL,
+  eachProgress,
+  loadParentState,
+  saveParentState,
+  type GoalAnimal,
+  type ParentLimit,
+  type ParentState,
+} from '../parentLimit';
 import { makeButton } from '../ui';
 
 const BUTTON = { x: 1148, y: 40, radius: 26 }; // med vilje lille: det er forældrenes knap, ikke barnets
@@ -11,7 +20,8 @@ const LOCK_DELAY_MS = 3500; // så barnet når at se og høre det sidste dyr bli
 const TIME_CHOICES = [5, 10, 15, 20, 30]; // minutter
 const DEFAULT_GOAL = 3;
 const MAX_GOAL = 20;
-const ANIMALS_PER_ROW = 7;
+const ANIMALS_PER_ROW = 9; // så en verden med op til 16 dyr (plus de to valg) kan være på to rækker
+const RESET_CONFIRM_MS = 4000; // "start forfra" kræver to tryk inden for denne tid
 const FONT = { fontFamily: 'sans-serif', fontStyle: 'bold', color: '#fff' };
 const MATH_X = 880;
 
@@ -22,6 +32,7 @@ function formatTime(ms: number) {
 
 function describeGoal(animal: GoalAnimal, target: number) {
   if (animal === ANY_ANIMAL) return `${target} dyr`;
+  if (animal === EACH_ANIMAL) return `${target} af hvert dyr`;
   return target === 1 ? ANIMALS[animal].name : `${target} ${ANIMALS[animal].plural}`;
 }
 
@@ -77,17 +88,31 @@ export class ParentScene extends Phaser.Scene {
     let text = '';
     if (limit?.kind === 'time') text = formatTime(limit.endsAt - Date.now());
     if (limit?.kind === 'goal') text = `${limit.found}/${limit.target}`;
+    if (limit?.kind === 'each') {
+      const { done, total } = eachProgress(limit, currentWorld(this));
+      text = `${done}/${total}`;
+    }
     if (this.status.text !== text) this.status.setText(text);
   }
 
   private onAnimalCounted(key: AnimalKey) {
     const { limit, locked } = this.state;
-    if (limit?.kind !== 'goal' || locked) return;
-    if (limit.animal !== ANY_ANIMAL && limit.animal !== key) return;
-    const found = limit.found + 1;
+    if (!limit || locked) return;
+    let updated: ParentLimit;
+    let reached: boolean;
+    if (limit.kind === 'goal') {
+      if (limit.animal !== ANY_ANIMAL && limit.animal !== key) return;
+      updated = { ...limit, found: limit.found + 1 };
+      reached = updated.found >= limit.target;
+    } else if (limit.kind === 'each') {
+      updated = { ...limit, found: { ...limit.found, [key]: (limit.found[key] ?? 0) + 1 } };
+      const { done, total } = eachProgress(updated, currentWorld(this));
+      reached = done === total;
+    } else {
+      return;
+    }
     // Låsen gemmes med det samme, så forsinkelsen ikke kan bruges til at slippe uden om den
-    const reached = found >= limit.target;
-    this.setState({ locked: reached, limit: { ...limit, found } });
+    this.setState({ locked: reached, limit: updated });
     if (reached) this.time.delayedCall(LOCK_DELAY_MS, () => this.lock());
   }
 
@@ -198,9 +223,29 @@ export class ParentScene extends Phaser.Scene {
     this.addHeading(screen, 280, 'Eller stop når barnet har fundet:');
     this.addGoalPicker(screen);
 
+    this.addResetButton(screen, this.state.limit ? 440 : 640);
     if (this.state.limit) {
-      screen.add(this.textButton(640, 650, 340, 60, 'Fjern grænsen', 0x6c757d, () => this.setLimit(undefined)));
+      screen.add(this.textButton(840, 650, 340, 60, 'Fjern grænsen', 0x6c757d, () => this.setLimit(undefined)));
     }
+  }
+
+  // Nulstiller de fundne dyr i samlingen. Ligger her, så barnet ikke kan starte forfra ved et uheld.
+  // Første tryk spørger, andet tryk (inden for et par sekunder) nulstiller.
+  private addResetButton(screen: Phaser.GameObjects.Container, x: number) {
+    const label = '🔄 Start forfra';
+    const button = this.textButton(x, 650, 340, 60, label, 0xe76f51, () => {
+      if (this.time.now > armedUntil) {
+        armedUntil = this.time.now + RESET_CONFIRM_MS;
+        text.setText('Tryk igen');
+        this.time.delayedCall(RESET_CONFIRM_MS, () => text.active && text.setText(label));
+        return;
+      }
+      this.registry.set('counts', {});
+      this.closeScreen();
+    });
+    const text = button.getAt(1) as Phaser.GameObjects.Text;
+    let armedUntil = 0;
+    screen.add(button);
   }
 
   private describeLimit() {
@@ -208,6 +253,10 @@ export class ParentScene extends Phaser.Scene {
     if (limit?.kind === 'time') return `Stopper om ${formatTime(limit.endsAt - Date.now())}`;
     if (limit?.kind === 'goal') {
       return `Stopper efter ${describeGoal(limit.animal, limit.target)} (${limit.found} fundet)`;
+    }
+    if (limit?.kind === 'each') {
+      const { done, total } = eachProgress(limit, currentWorld(this));
+      return `Stopper efter ${describeGoal(EACH_ANIMAL, limit.target)} (${done} af ${total} dyr er klaret)`;
     }
     return 'Ingen grænse lige nu';
   }
@@ -220,15 +269,21 @@ export class ParentScene extends Phaser.Scene {
     let chosen: GoalAnimal = ANY_ANIMAL;
     let target = DEFAULT_GOAL;
 
-    const options: GoalAnimal[] = [ANY_ANIMAL, ...animalsIn(currentWorld(this))];
+    const options: GoalAnimal[] = [ANY_ANIMAL, EACH_ANIMAL, ...animalsIn(currentWorld(this))];
     const tiles = options.map((animal, i) => {
-      const x = 640 + ((i % ANIMALS_PER_ROW) - (ANIMALS_PER_ROW - 1) / 2) * 140;
+      const x = 640 + ((i % ANIMALS_PER_ROW) - (ANIMALS_PER_ROW - 1) / 2) * 118;
       const y = 345 + Math.floor(i / ANIMALS_PER_ROW) * 90;
-      const tile = this.add.rectangle(x, y, 125, 80, 0xfff8e7).setInteractive({ useHandCursor: true });
-      const icon =
-        animal === ANY_ANIMAL
-          ? this.add.text(x, y, '🐾', { fontSize: '44px', padding: { x: 6, y: 6 } }).setOrigin(0.5)
-          : addAnimalImage(this, animal, x, y + 34, 66, 1);
+      const tile = this.add.rectangle(x, y, 108, 80, 0xfff8e7).setInteractive({ useHandCursor: true });
+      let icon: Phaser.GameObjects.GameObject;
+      if (animal === ANY_ANIMAL) {
+        icon = this.add.text(x, y, '🐾', { fontSize: '44px', padding: { x: 6, y: 6 } }).setOrigin(0.5);
+      } else if (animal === EACH_ANIMAL) {
+        icon = this.add
+          .text(x, y, 'Hvert\ndyr', { ...FONT, fontSize: '22px', color: '#264653', align: 'center' })
+          .setOrigin(0.5);
+      } else {
+        icon = addAnimalImage(this, animal, x, y + 34, 66, 1);
+      }
       screen.add([tile, icon]);
       tile.on('pointerdown', () => {
         chosen = animal;
@@ -253,7 +308,11 @@ export class ParentScene extends Phaser.Scene {
       count,
       this.textButton(520, y, 80, 70, '+', 0x457b9d, () => change(1)),
       this.textButton(860, y, 460, 70, 'Stop ved dette antal', 0x2a9d8f, () =>
-        this.setLimit({ kind: 'goal', animal: chosen, target, found: 0 }),
+        this.setLimit(
+          chosen === EACH_ANIMAL
+            ? { kind: 'each', target, found: {} }
+            : { kind: 'goal', animal: chosen, target, found: 0 },
+        ),
       ),
     ]);
   }

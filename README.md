@@ -23,8 +23,8 @@ Et simpelt safari-spil til små børn (ca. 4 år). Gameplay og glæde kommer fø
 - Når bilen holder, kan man køre hen til **iskiosken** 🍦: Tryk kugler på isen (Abdul tæller op til 5), og spis den bagefter. Kiosken står i verdenens eget landskab. Under vandet stiger ubåden op til overfladen, og kiosken ligger på en strand med palmer.
 - Knapperne til jeep, ubåd og is er tegnet (`drawJeepIcon`, `drawSubmarineIcon`, `drawIceCreamIcon` i `src/ui.ts`), resten er emojis.
 - Abdul har flere sætninger til hver situation (`src/lines.ts`), så han ikke siger det samme hele tiden.
-- 🔄 i øverste hjørne starter forfra (nulstiller fundne dyr). Den skal trykkes to gange, så den ikke rammes ved et uheld.
-- ⏱️ øverst til højre er **forælder-timeren** og kan åbnes midt i en tur. Spillet kan stoppe om et antal minutter eller efter et antal fundne dyr. Derefter er det låst, også efter genindlæsning, indtil en voksen løser et regnestykke. Der skal også regnes for at ændre en aftale, der allerede kører.
+- ⏱️ øverst til højre er **forælder-timeren** og kan åbnes midt i en tur. Spillet kan stoppe om et antal minutter, efter et antal fundne dyr (alle dyr eller ét bestemt), eller når **hvert dyr** i den verden, man er i, er fundet et antal gange (fx 3 af hvert). Derefter er det låst, også efter genindlæsning, indtil en voksen løser et regnestykke. Der skal også regnes for at ændre en aftale, der allerede kører.
+- **🔄 Start forfra** (nulstiller de fundne dyr i samlingen) ligger i forælder-timeren, så barnet ikke kan trykke på den ved et uheld. Den skal trykkes to gange.
 
 ## Lyde
 - Dyrelydene er CC0-optagelser fra freesound.org, se [CREDITS](public/assets/sounds/animals/CREDITS.md).
@@ -70,7 +70,7 @@ npm run build    # bygger til dist/
 
 ## Designregler (målgruppe: 4 år)
 - **Ingen tekst nødvendig.** Brug ikoner, lyd og oplæst tale.
-- **Kun tryk/klik.** Intet tastatur, ingen træk-gestures med præcision.
+- **Tryk/klik først.** Tastatur må gerne bruges (fx piletaster), men ingen træk-gestures med præcision.
 - **Store mål:** Interaktive elementer skal være mindst ~120px.
 - **Man kan ikke tabe.** Ingen timer, ingen game over, ingen straf. (Forælder-timeren er forældrenes aftale med barnet, ikke en del af spillet.)
 - **Øjeblikkelig respons:** Hvert tryk giver lyd og/eller animation.

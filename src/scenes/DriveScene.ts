@@ -18,7 +18,6 @@ const HOME_DRIVE_SECONDS = 4; // så længe kører man, før iskiosken dukker op
 const SURFACE_RISE = 400;
 const SHORELINE_Y = -60;
 const SURFACE_MS = 2500;
-const RESTART_CONFIRM_MS = 4000; // "start forfra" kræver to tryk inden for denne tid
 
 type DriveState = 'driving' | 'homeward' | 'stopping' | 'stopped';
 
@@ -46,7 +45,6 @@ export class DriveScene extends Phaser.Scene {
   private homewardTime = 0;
   private arrivingHome = false;
   private kiosk?: Phaser.GameObjects.Container;
-  private restartArmedUntil = 0;
   private lookedHere = false; // man har allerede været ude ved dette stop og skal køre videre først
   private rise = 0; // hvor langt ubåden er steget op mod overfladen (0 = nede ved bunden)
 
@@ -75,7 +73,6 @@ export class DriveScene extends Phaser.Scene {
     this.homewardTime = 0;
     this.arrivingHome = false;
     this.kiosk = undefined;
-    this.restartArmedUntil = 0;
     this.lookedHere = false;
     this.rise = 0;
     this.world = currentWorld(this);
@@ -93,8 +90,6 @@ export class DriveScene extends Phaser.Scene {
     this.standButton = makeButton(this, 690, 615, this.landscape.vehicle.exitIcon, 0x2a9d8f, () => this.standUp()).setVisible(false);
     this.iceCreamButton = makeButton(this, 890, 615, drawIceCreamIcon, 0xf4a6c1, () => this.driveHome()).setVisible(false);
     this.driveButton = makeButton(this, 1110, 615, this.landscape.vehicle.goIcon, 0x52b788, () => this.drive()).setVisible(false);
-    // Lille knap i hjørnet, så den ikke trykkes på ved et uheld
-    const restartButton = makeButton(this, 1222, 40, '🔄', 0xffffff, () => this.restart(restartButton), 32);
     makeButton(this, 58, 40, '🏠', 0xffffff, () => this.goToMenu(), 32);
 
     // Scenens events overlever en genstart, så lytteren fjernes igen, når scenen lukkes
@@ -245,19 +240,6 @@ export class DriveScene extends Phaser.Scene {
     this.showStoppedButtons(false);
     this.stopButton.setVisible(true);
     if (announce) this.abdul.say(line(this.landscape.vehicle.lines.drive));
-  }
-
-  // Nulstiller alle fundne dyr. Første tryk spørger, andet tryk (inden for et par sekunder) starter forfra.
-  private restart(button: Phaser.GameObjects.Container) {
-    if (this.time.now > this.restartArmedUntil) {
-      this.restartArmedUntil = this.time.now + RESTART_CONFIRM_MS;
-      this.abdul.say(line(LINES.restartConfirm));
-      this.tweens.add({ targets: button, angle: 360, duration: 600 });
-      return;
-    }
-    this.restartArmedUntil = 0;
-    this.registry.set('counts', {});
-    this.abdul.say(line(LINES.restarted));
   }
 
   private driveHome() {
