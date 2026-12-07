@@ -4,11 +4,13 @@ Et simpelt safari-spil til små børn (ca. 4 år). Gameplay og glæde kommer fø
 
 ## Spillet
 - Spillet starter i en **startmenu**: postkort, der hænger på en snor i solnedgangen. Man vælger, hvor turen går hen. **Safari**, **jungle**, **isen**, **Australien**, **under vandet**, **dinosaurer**, **Europa** og **Asien** er klar. På tastatur vælges kortene med **1** til **8**. 🏠 i safarien fører tilbage til menuen.
+- Under verdenerne hænger en snor mere med en **labyrint** for hver verden (vælges med musen). Se nedenfor.
 - Spilleren sidder i en jeep og kigger ud ad vinduet, mens savannen kører forbi.
 - Chaufføren hedder **Abdul**. Han snakker (browserens oplæser) og viser en taleboble.
 - Ser man et dyr, trykker man på den røde ✋-knap (eller direkte på dyret), og Abdul stopper.
-- Når bilen holder stille, kan man **rejse sig op** 🧍 og kigge rundt på savannen (pile eller træk med fingeren). Har man været ude, skal bilen køre videre, før man kan gå ud igen.
+- Når bilen holder stille, kan man **rejse sig op** 🧍 og kigge rundt på savannen (pile eller træk med fingeren). Har man været ude, skal bilen køre videre, før man kan gå ud igen. Med **mellemrum** hopper man tilbage ind i bilen.
 - På tastatur: **mellemrum** stopper bilen, og **1**, **2**, **3** vælger gå ud, is og kør videre.
+- Når bilen holder, går labyrint-knappen (tast **4**) direkte til labyrinten i samme verden.
 - Med **kikkerten** 🔭 kan man se dyr langt væk. På tastatur styres udsigten og kikkerten med piletasterne.
 - På tastatur har hvert dyr et lille skilt med et tal eller bogstav. Tryk på tasten for at markere dyret, når det er i billedet.
 - Trykker man på et dyr, siger det sin **dyrelyd** og bliver **talt** (stort tal på skærmen, og Abdul siger fx "Nu har du fundet 3 zebraer!"). Samlingen øverst viser, hvor mange man har fundet af hvert dyr.
@@ -23,7 +25,9 @@ Et simpelt safari-spil til små børn (ca. 4 år). Gameplay og glæde kommer fø
 - Når bilen holder, kan man køre hen til **iskiosken** 🍦: Tryk kugler på isen (Abdul tæller op til 5), og spis den bagefter. Kiosken står i verdenens eget landskab. Under vandet stiger ubåden op til overfladen, og kiosken ligger på en strand med palmer.
 - Knapperne til jeep, ubåd og is er tegnet (`drawJeepIcon`, `drawSubmarineIcon`, `drawIceCreamIcon` i `src/ui.ts`), resten er emojis.
 - Abdul har flere sætninger til hver situation (`src/lines.ts`), så han ikke siger det samme hele tiden.
+- **Labyrinten**: Man vælger et af de dyr, man har fundet i verdenen, med musen eller tasten ved dyret (**1-9**, derefter **A, B, C …**). Har man ingen, kører man på safari først. Under spillet kan man vælge et andet dyr med 🐾 på dyrets kort (tast **2**), og så starter labyrinten forfra. Dyret skal gennem labyrinten med **piletasterne** (ét felt pr. tryk) hen til **mad** eller **vand**, og fra "mellem" og op nogle gange begge dele i vilkårlig rækkefølge. Maden passer til dyrets kost (`diet` i `src/animals.ts`: kød, grønt eller fisk, evt. en mere præcis `food`), og vandet er verdenens eget vand. Under vandet er der kun mad. Væggene har verdenens farver (`mazeWall` i `src/landscapes.ts`), og labyrinten laves tilfældigt hver gang. Står dyret stille i 10 sekunder, lyser de næste felter på vejen op, og Abdul siger "Prøv den vej!". Man kan ikke tabe. Bagefter: 🔁 ny labyrint med samme dyr, 🐾 vælg et andet dyr, eller 🏠 (tast **1**, **2**, **3**). En klaret labyrint tæller ikke som et fundet dyr.
 - ⏱️ øverst til højre er **forælder-timeren** og kan åbnes midt i en tur. Spillet kan stoppe om et antal minutter, efter et antal fundne dyr (alle dyr eller ét bestemt), eller når **hvert dyr** i den verden, man er i, er fundet et antal gange (fx 3 af hvert). Derefter er det låst, også efter genindlæsning, indtil en voksen løser et regnestykke. Der skal også regnes for at ændre en aftale, der allerede kører.
+- Forældrene vælger også labyrintens størrelse: **let 4x4** (standard, få blindgyder), **mellem 6x6**, **svær 8x8**, **ekspert 12x12** og **voksen 16x16**. Valget gemmes i browseren.
 - **🔄 Start forfra** (nulstiller de fundne dyr i samlingen) ligger i forælder-timeren, så barnet ikke kan trykke på den ved et uheld. Den skal trykkes to gange.
 
 ## Lyde
@@ -40,6 +44,8 @@ Et simpelt safari-spil til små børn (ca. 4 år). Gameplay og glæde kommer fø
 | `src/scenes/LookoutScene.ts` | Stående: bred savanne, dyr på forskellige afstande, kikkert-zoom |
 | `src/scenes/LookoutUIScene.ts` | Knapper, kikkert-ramme og tælling oven på LookoutScene |
 | `src/scenes/IceCreamScene.ts` | Iskiosken: byg og spis en is |
+| `src/scenes/MazeScene.ts` | Labyrinten: vælg et fundet dyr og hjælp det hen til mad og vand |
+| `src/maze.ts` | Labyrint-generering, korteste vej (til hint) og sværhedsgraderne |
 | `src/scenes/ParentScene.ts` | Forælder-timer og lås, et lag oven på alle andre scener |
 | `src/parentLimit.ts` | Forældrenes grænse, gemt i browseren |
 | `src/scenes/BootScene.ts` | Indlæser lyde, før spillet starter |

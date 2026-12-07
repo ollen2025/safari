@@ -91,6 +91,50 @@ export function drawSubmarineIcon(scene: Phaser.Scene, size: number) {
   return g;
 }
 
+// Lille labyrint set ovenfra, til knappen der går fra safarien til labyrinten. `size` er bredden.
+export function drawMazeIcon(scene: Phaser.Scene, size: number) {
+  const cell = size / 4.4;
+  const g = scene.add.graphics();
+  const p = (n: number) => (n - 2) * cell; // gitter på 4x4 omkring (0, 0)
+  g.fillStyle(0xfff4e0).fillRoundedRect(p(0) - 6, p(0) - 6, cell * 4 + 12, cell * 4 + 12, 8);
+  const walls = [
+    [1, 0, 4, 0], [0, 0, 0, 4], [4, 0, 4, 3], [0, 4, 3, 4],
+    [1, 0, 1, 2], [2, 1, 2, 3], [3, 2, 4, 2], [1, 3, 2, 3], [3, 2, 3, 4],
+  ];
+  g.lineStyle(cell * 0.32, 0x2d4a22).fillStyle(0x2d4a22);
+  for (const [x1, y1, x2, y2] of walls) {
+    g.lineBetween(p(x1), p(y1), p(x2), p(y2));
+    g.fillCircle(p(x1), p(y1), cell * 0.16).fillCircle(p(x2), p(y2), cell * 0.16);
+  }
+  // Rød prik ved indgangen: det er dyret, der skal igennem
+  g.fillStyle(0xd62828).fillCircle(p(0.5), p(0.5), cell * 0.28);
+  return g;
+}
+
+// Lille skilt i knappens øverste venstre hjørne med den tast, der trykker på den. Kun hvor der er et tastatur.
+// `offset` er afstanden fra midten, eller en position i forhold til midten, fx lige over knappen.
+export function addKeyBadge(
+  scene: Phaser.Scene,
+  button: Phaser.GameObjects.Container,
+  text: string,
+  offset: number | { x: number; y: number } = 58,
+) {
+  if (!scene.sys.game.device.os.desktop) return;
+  const { x, y } = typeof offset === 'number' ? { x: -offset, y: -offset } : offset;
+  button.add(
+    scene.add
+      .text(x, y, text, {
+        fontFamily: 'sans-serif',
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: '#222',
+        backgroundColor: '#fff',
+        padding: { x: 8, y: 2 },
+      })
+      .setOrigin(0.5),
+  );
+}
+
 // Stort gult tal med sort kant, til at øve tal ("3 zebraer", "3 kugler")
 export function makeBigNumber(scene: Phaser.Scene, x: number, y: number, value: number, fontSize: number) {
   return scene.add

@@ -107,6 +107,13 @@ function hillOrMountain(chance: number): DrawHill {
     Math.random() < chance ? drawMountain(scene, x, y, width, height) : drawHill(scene, x, y, width, height, color);
 }
 
+// Labyrintens vægge: fyldfarve, mørk kant og små prikker ovenpå (blomster, sne, bambusled osv.)
+export interface MazeWall {
+  fill: number;
+  edge: number;
+  dots: number[];
+}
+
 // Alt det, der gør en verden forskellig fra de andre: farver, træer, vand og Abduls velkomst
 export interface Landscape {
   sky: number;
@@ -127,6 +134,8 @@ export interface Landscape {
   swimmers: Swimmer[];
   drinkers: AnimalKey[]; // dyr der drikker ved vandet
   intro: string[];
+  mazeWall: MazeWall;
+  mazeWater: boolean; // om dyrene kan skulle finde vand i labyrinten (ikke under vandet)
 }
 
 export const LANDSCAPES: Record<WorldKey, Landscape> = {
@@ -150,6 +159,8 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     ],
     drinkers: ['elephant', 'zebra', 'buffalo', 'giraffe', 'gnu', 'gazelle'],
     intro: LINES.intro,
+    mazeWall: { fill: 0x6a994e, edge: 0x4f7a3a, dots: [0xa3b18a] }, // tornede buske
+    mazeWater: true,
   },
   jungle: {
     sky: 0xb7e4c7,
@@ -168,6 +179,8 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     swimmers: [],
     drinkers: ['tiger', 'okapi', 'gorilla', 'puma'],
     intro: LINES.introJungle,
+    mazeWall: { fill: 0x2d6a4f, edge: 0x1b4332, dots: [0x95d5b2] }, // tæt jungle
+    mazeWater: true,
   },
   ice: {
     sky: 0xcaf0f8,
@@ -191,6 +204,8 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     ],
     drinkers: ['polarbear', 'penguin', 'walrus', 'sealion'],
     intro: LINES.introIce,
+    mazeWall: { fill: 0x8ecae6, edge: 0x5fa8d3, dots: [0xffffff] }, // isblokke med sne
+    mazeWater: true,
   },
   australia: {
     sky: 0x7cc6ee,
@@ -209,6 +224,8 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     swimmers: [{ key: 'platypus', dx: -40, dy: 14, size: 120, waterline: 0.58, chance: 1 }],
     drinkers: ['kangaroo', 'emu', 'dingo', 'wombat'],
     intro: LINES.introAustralia,
+    mazeWall: { fill: 0xa0522d, edge: 0x6b2f17, dots: [0xc8693f] }, // røde klipper
+    mazeWater: true,
   },
   // Under vandet: "himlen" er havet, jorden er sandbunden, og man sidder i en gul ubåd
   sea: {
@@ -230,6 +247,8 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     swimmers: [{ key: 'eel', dx: 0, dy: 10, size: 120, waterline: 0.55, chance: 1 }],
     drinkers: ['crab', 'octopus', 'seaturtle'],
     intro: LINES.introSea,
+    mazeWall: { fill: 0xf28482, edge: 0xc25b5b, dots: [0xffd6a5, 0xf6bd60] }, // koralrev
+    mazeWater: false,
   },
   // Dinosaurernes land: varm, diset himmel, vulkaner og en sump, hvor spinosaurus vader
   dino: {
@@ -249,6 +268,8 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     swimmers: [{ key: 'spinosaurus', dx: -40, dy: 14, size: 120, waterline: 0.5, chance: 0.8 }],
     drinkers: ['triceratops', 'stegosaurus', 'brachiosaurus', 'parasaurolophus', 'ankylosaurus'],
     intro: LINES.introDino,
+    mazeWall: { fill: 0x386641, edge: 0x1f3d24, dots: [0x6a994e] }, // bregner
+    mazeWater: true,
   },
   // Europa: grønne marker, egetræer med egern, snedækkede bjerge og en sø med svaner
   europe: {
@@ -271,6 +292,8 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     ],
     drinkers: ['cow', 'horse', 'reddeer', 'sheep', 'goat', 'stork'],
     intro: LINES.introEurope,
+    mazeWall: { fill: 0x2f6b3a, edge: 0x1d4526, dots: [0xe63946, 0xffffff] }, // hække med blomster
+    mazeWater: true,
   },
   // Asien: bambus, fyrretræer med røde pandaer, en flod med dværgoddere og Himalayas bjerge, hvor sneleoparden bor
   asia: {
@@ -294,5 +317,7 @@ export const LANDSCAPES: Record<WorldKey, Landscape> = {
     ],
     drinkers: ['tiger', 'panda', 'slothbear', 'pygmyhog', 'tapir'],
     intro: LINES.introAsia,
+    mazeWall: { fill: 0x9bbf4d, edge: 0x5f7d2a, dots: [0x5f7d2a] }, // bambus med led
+    mazeWater: true,
   },
 };

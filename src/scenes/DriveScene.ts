@@ -5,7 +5,7 @@ import { ANIMALS, currentWorld, poseOf, randomAnimal, type AnimalKey, type World
 import { LANDSCAPES, type Landscape } from '../landscapes';
 import { line, LINES } from '../lines';
 import { addWeather, BRANCH, drawBeach, drawKiosk, drawPalm } from '../scenery';
-import { CollectionBar, drawIceCreamIcon, makeButton } from '../ui';
+import { addKeyBadge, CollectionBar, drawIceCreamIcon, drawMazeIcon, makeButton } from '../ui';
 
 const CRUISE_SPEED = 200; // px/s for det nærmeste lag
 const ACCELERATION = 120;
@@ -56,6 +56,7 @@ export class DriveScene extends Phaser.Scene {
   private stopButton!: Phaser.GameObjects.Container;
   private standButton!: Phaser.GameObjects.Container;
   private iceCreamButton!: Phaser.GameObjects.Container;
+  private mazeButton!: Phaser.GameObjects.Container;
   private driveButton!: Phaser.GameObjects.Container;
 
   constructor() {
@@ -89,8 +90,9 @@ export class DriveScene extends Phaser.Scene {
     this.stopButton = makeButton(this, 1110, 615, '✋', 0xd62828, () => this.brake()).setVisible(false);
     this.standButton = makeButton(this, 690, 615, this.landscape.vehicle.exitIcon, 0x2a9d8f, () => this.standUp()).setVisible(false);
     this.iceCreamButton = makeButton(this, 890, 615, drawIceCreamIcon, 0xf4a6c1, () => this.driveHome()).setVisible(false);
+    this.mazeButton = makeButton(this, 490, 615, drawMazeIcon, 0xf4a261, () => this.goTo('Maze')).setVisible(false);
     this.driveButton = makeButton(this, 1110, 615, this.landscape.vehicle.goIcon, 0x52b788, () => this.drive()).setVisible(false);
-    makeButton(this, 58, 40, '🏠', 0xffffff, () => this.goToMenu(), 32);
+    makeButton(this, 58, 40, '🏠', 0xffffff, () => this.goTo('Menu'), 32);
 
     // Scenens events overlever en genstart, så lytteren fjernes igen, når scenen lukkes
     this.events.once('shutdown', () => this.events.off('wake'));
@@ -181,13 +183,15 @@ export class DriveScene extends Phaser.Scene {
     return kiosk;
   }
 
-  private goToMenu() {
+  // Til startmenuen, eller til labyrinten i samme verden
+  private goTo(scene: 'Menu' | 'Maze') {
     if (this.cameras.main.fadeEffect.isRunning) return; // dobbelttryk eller allerede på vej til is
     this.cameras.main.fadeOut(400);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Menu'));
+    // Tomme data, så labyrinten starter ved dyrevalget. Uden data genbruger Phaser dem fra sidste gang.
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(scene, {}));
   }
 
-  // Mellemrum stopper bilen, og 1, 2, 3 vælger knapperne fra venstre: gå ud, is, kør videre.
+  // Mellemrum stopper bilen, og 1, 2, 3 vælger gå ud, is og kør videre. 4 går til labyrinten.
   // Tasterne trykker bare på knapperne, så de kun virker, når knappen er synlig.
   private setupKeyboard() {
     const keyboard = this.input.keyboard;
@@ -198,39 +202,28 @@ export class DriveScene extends Phaser.Scene {
       '1': this.standButton,
       '2': this.iceCreamButton,
       '3': this.driveButton,
+      '4': this.mazeButton,
     };
     keyboard.on('keydown', (event: KeyboardEvent) => {
       const button = keys[event.key];
       if (!event.repeat && button?.visible) button.emit('pointerdown');
     });
 
-    // Små skilte på knapperne med tasten. Vises kun, hvor der er et tastatur.
-    if (!this.sys.game.device.os.desktop) return;
+    // Små skilte på knapperne med tasten
     const badges: [Phaser.GameObjects.Container, string][] = [
       [this.stopButton, 'mellemrum'],
       [this.standButton, '1'],
       [this.iceCreamButton, '2'],
       [this.driveButton, '3'],
+      [this.mazeButton, '4'],
     ];
-    for (const [button, text] of badges) {
-      button.add(
-        this.add
-          .text(-58, -58, text, {
-            fontFamily: 'sans-serif',
-            fontSize: '24px',
-            fontStyle: 'bold',
-            color: '#222',
-            backgroundColor: '#fff',
-            padding: { x: 8, y: 2 },
-          })
-          .setOrigin(0.5),
-      );
-    }
+    for (const [button, text] of badges) addKeyBadge(this, button, text);
   }
 
   private showStoppedButtons(visible: boolean) {
     this.standButton.setVisible(visible && !this.lookedHere);
     this.iceCreamButton.setVisible(visible);
+    this.mazeButton.setVisible(visible);
     this.driveButton.setVisible(visible);
   }
 

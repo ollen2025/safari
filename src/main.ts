@@ -4,6 +4,7 @@ import { DriveScene } from './scenes/DriveScene';
 import { IceCreamScene } from './scenes/IceCreamScene';
 import { LookoutScene } from './scenes/LookoutScene';
 import { LookoutUIScene } from './scenes/LookoutUIScene';
+import { MazeScene } from './scenes/MazeScene';
 import { MenuScene } from './scenes/MenuScene';
 import { ParentScene } from './scenes/ParentScene';
 
@@ -18,5 +19,5 @@ new Phaser.Game({
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
   // Kun den første scene starter automatisk. Rækkefølgen bestemmer også, hvilken scene der tegnes øverst.
-  scene: [BootScene, MenuScene, DriveScene, LookoutScene, LookoutUIScene, IceCreamScene, ParentScene],
+  scene: [BootScene, MenuScene, DriveScene, LookoutScene, LookoutUIScene, IceCreamScene, MazeScene, ParentScene],
 });

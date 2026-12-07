@@ -3,6 +3,7 @@ import { Abdul } from '../abdul';
 import { addAnimalImage } from '../animalArt';
 import { ANIMAL_COUNTED, ANIMALS, animalsIn, currentWorld, type AnimalKey } from '../animals';
 import { line, LINES } from '../lines';
+import { loadMazeLevel, MAZE_LEVELS, saveMazeLevel } from '../maze';
 import {
   ANY_ANIMAL,
   EACH_ANIMAL,
@@ -206,22 +207,23 @@ export class ParentScene extends Phaser.Scene {
     const screen = this.newScreen();
     this.settingsOpen = true;
     screen.add(this.add.rectangle(640, 360, 1100, 680, 0x264653).setStrokeStyle(4, 0xffffff, 0.5));
-    screen.add(this.add.text(640, 65, '⏱️ Forælder-timer', { ...FONT, fontSize: '40px', padding: { y: 6 } }).setOrigin(0.5));
-    this.addCloseButton(screen, 1140, 65);
-    screen.add(this.add.text(640, 120, this.describeLimit(), { ...FONT, fontSize: '26px', color: '#ffd23f' }).setOrigin(0.5));
+    screen.add(this.add.text(640, 55, '⏱️ Forælder-timer', { ...FONT, fontSize: '40px', padding: { y: 6 } }).setOrigin(0.5));
+    this.addCloseButton(screen, 1140, 60);
+    screen.add(this.add.text(640, 102, this.describeLimit(), { ...FONT, fontSize: '26px', color: '#ffd23f' }).setOrigin(0.5));
 
-    this.addHeading(screen, 165, 'Stop om:');
+    this.addHeading(screen, 145, 'Stop om:');
     TIME_CHOICES.forEach((minutes, i) => {
       const x = 640 + (i - (TIME_CHOICES.length - 1) / 2) * 190;
       screen.add(
-        this.textButton(x, 220, 170, 70, `${minutes} min`, 0x2a9d8f, () =>
+        this.textButton(x, 195, 170, 60, `${minutes} min`, 0x2a9d8f, () =>
           this.setLimit({ kind: 'time', endsAt: Date.now() + minutes * 60_000 }),
         ),
       );
     });
 
-    this.addHeading(screen, 280, 'Eller stop når barnet har fundet:');
+    this.addHeading(screen, 248, 'Eller stop når barnet har fundet:');
     this.addGoalPicker(screen);
+    this.addMazeLevelPicker(screen);
 
     this.addResetButton(screen, this.state.limit ? 440 : 640);
     if (this.state.limit) {
@@ -272,7 +274,7 @@ export class ParentScene extends Phaser.Scene {
     const options: GoalAnimal[] = [ANY_ANIMAL, EACH_ANIMAL, ...animalsIn(currentWorld(this))];
     const tiles = options.map((animal, i) => {
       const x = 640 + ((i % ANIMALS_PER_ROW) - (ANIMALS_PER_ROW - 1) / 2) * 118;
-      const y = 345 + Math.floor(i / ANIMALS_PER_ROW) * 90;
+      const y = 305 + Math.floor(i / ANIMALS_PER_ROW) * 88;
       const tile = this.add.rectangle(x, y, 108, 80, 0xfff8e7).setInteractive({ useHandCursor: true });
       let icon: Phaser.GameObjects.GameObject;
       if (animal === ANY_ANIMAL) {
@@ -296,7 +298,7 @@ export class ParentScene extends Phaser.Scene {
     };
     markChosen();
 
-    const y = 575;
+    const y = 488;
     const count = this.add.text(420, y, String(target), { ...FONT, fontSize: '44px' }).setOrigin(0.5);
     const change = (by: number) => {
       target = Phaser.Math.Clamp(target + by, 1, MAX_GOAL);
@@ -304,10 +306,10 @@ export class ParentScene extends Phaser.Scene {
     };
     this.addHeading(screen, y, 'Antal:');
     screen.add([
-      this.textButton(320, y, 80, 70, '−', 0x457b9d, () => change(-1)),
+      this.textButton(320, y, 80, 60, '−', 0x457b9d, () => change(-1)),
       count,
-      this.textButton(520, y, 80, 70, '+', 0x457b9d, () => change(1)),
-      this.textButton(860, y, 460, 70, 'Stop ved dette antal', 0x2a9d8f, () =>
+      this.textButton(520, y, 80, 60, '+', 0x457b9d, () => change(1)),
+      this.textButton(860, y, 460, 60, 'Stop ved dette antal', 0x2a9d8f, () =>
         this.setLimit(
           chosen === EACH_ANIMAL
             ? { kind: 'each', target, found: {} }
@@ -315,6 +317,28 @@ export class ParentScene extends Phaser.Scene {
         ),
       ),
     ]);
+  }
+
+  // Labyrintens størrelse. Gemmes med det samme og gælder fra næste labyrint.
+  private addMazeLevelPicker(screen: Phaser.GameObjects.Container) {
+    const y = 568;
+    this.addHeading(screen, y, 'Labyrint:');
+    const buttons = MAZE_LEVELS.map((level, i) => {
+      const x = 400 + i * 165;
+      const label = `${level.label} ${level.size}x${level.size}`;
+      const button = this.textButton(x, y, 155, 60, label, 0x457b9d, () => {
+        saveMazeLevel(i);
+        markChosen();
+      });
+      (button.getAt(1) as Phaser.GameObjects.Text).setFontSize(22);
+      screen.add(button);
+      return button;
+    });
+    const markChosen = () => {
+      const chosen = loadMazeLevel();
+      buttons.forEach((b, i) => (b.getAt(0) as Phaser.GameObjects.Rectangle).setFillStyle(i === chosen ? 0x2a9d8f : 0x457b9d));
+    };
+    markChosen();
   }
 
   private addCloseButton(screen: Phaser.GameObjects.Container, x: number, y: number) {

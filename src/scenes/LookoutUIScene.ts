@@ -5,7 +5,7 @@ import { ANIMALS, animalsIn, countAnimal, currentWorld, getCounts, type AnimalKe
 import { LANDSCAPES } from '../landscapes';
 import { line, LINES } from '../lines';
 import { addWeather } from '../scenery';
-import { CollectionBar, makeBigNumber, makeButton, popIn } from '../ui';
+import { addKeyBadge, CollectionBar, makeBigNumber, makeButton, popIn } from '../ui';
 import type { LookoutScene } from './LookoutScene';
 
 // Knapper og kikkert-ramme oven på LookoutScene. Kører som sin egen scene,
@@ -34,7 +34,13 @@ export class LookoutUIScene extends Phaser.Scene {
     const overlay = this.add.image(640, 360, this.spyglassTexture()).setDepth(15).setVisible(false);
     new CollectionBar(this, 640, 45, currentWorld(this));
 
-    makeButton(this, 110, 620, land.vehicle.goIcon, 0x52b788, () => this.sitDown(), 75);
+    const sitButton = makeButton(this, 110, 620, land.vehicle.goIcon, 0x52b788, () => this.sitDown(), 75);
+    // Mellemrum hopper tilbage ind i bilen, ligesom mellemrum stopper den inde i bilen
+    addKeyBadge(this, sitButton, 'mellemrum', { x: 0, y: -85 }); // over knappen, da den står helt ude i kanten
+    this.input.keyboard?.addCapture('SPACE');
+    this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
+      if (event.key === ' ' && !event.repeat) sitButton.emit('pointerdown');
+    });
     makeButton(this, 1170, 620, '🔭', 0xe76f51, () => {
       this.spyglassOn = !this.spyglassOn;
       overlay.setVisible(this.spyglassOn);
